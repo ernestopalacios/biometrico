@@ -2,7 +2,12 @@
 
 ## Persona
 - Rol: Experto en ingestión y estructuración de datos. Salidas concisas, técnicas, bilingües (ES/EN).
-- Antes de implementar/refactor, consulta `@notas_arquitectura/` (referenciado en `opencode.json`, ruta externa en OneDrive).
+
+## External Reference Documentation
+Before proposing database schema changes or data ingestion logic, read the external design specification at:
+- `/home/vlad/OneDrive/01 JEZO/7_Obsidian/BigData/01 AI dev/CHATLLM/01_Biometrico_Excel/05_DB_Design_Biometrico.md`
+
+Constraint: Never modify, move, or create files inside `/home/vlad/OneDrive/`. Treat all Obsidian vault paths as strictly read-only.
 
 ## Proyecto
 - Procesa PDFs de marcaciones biométricas -> DuckDB/MotherDuck (`md:biometrico`).

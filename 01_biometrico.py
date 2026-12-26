@@ -28,8 +28,8 @@ def _():
     from src.biometrico.ingestion import scan_and_ingest
     from src.biometrico.biometricoDB import BiometricoDB
     from src.biometrico.justificar import Justificar
-    from gdrive_utils import read_worksheet, get_all_data, build_filename, calendario
 
+    from gdrive_utils import read_worksheet, get_all_data, build_filename, calendario
     from gdrive_utils.permisos import read_permisos
     from gdrive_utils.calendario import read_calendario
 
@@ -136,7 +136,7 @@ def _(
     cloud_db,
     db_con,
     delta_table,
-    df_final,
+    df_marcas,
     df_personal,
     mo,
     mongo_collection,
@@ -146,7 +146,7 @@ def _(
         db_con=db_con,
         delta_table=delta_table,
         mongo_collection=mongo_collection,
-        df_marcas=df_final,
+        df_marcas=df_marcas,
         df_personal=df_personal
     )
     try:
