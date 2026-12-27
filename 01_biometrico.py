@@ -29,7 +29,7 @@ def _():
     from src.biometrico.biometricoDB import BiometricoDB
     from src.biometrico.justificar import Justificar
 
-    from gdrive_utils import read_worksheet, get_all_data, build_filename, calendario
+    from gdrive_utils import read_worksheet, read_permisos, get_all_data, build_filename, calendario
     from gdrive_utils.permisos import read_permisos
     from gdrive_utils.calendario import read_calendario
 
@@ -42,6 +42,8 @@ def _():
         mo,
         os,
         pd,
+        read_calendario,
+        read_permisos,
         read_worksheet,
         scan_and_ingest,
         timedelta,
@@ -115,18 +117,69 @@ def subir_marcas(cloud_db, df_marcas):
     return
 
 
-@app.cell
-def _(config, e, mo, read_worksheet):
-    # 4. Configuración y hoja de personal desde Google Drive
-    try:
-        gdrive_config = config.init_gdrive_config()
-        df_personal = read_worksheet(gdrive_config)
-        df_personal["USER_ID"] = df_personal["USER_ID"].astype(str)
-        _result_ui = mo.callout(mo.md("✅ Cargado los datos del personal desde GDrive"),kind="success")
-    except:
-        _result_ui = mo.md(f"❌ **No se pudo leer desde Google Drive > Iniciales: ** {str(e)}")
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Carga dinámica desde Google Drive
+    """)
+    return
 
-    _result_ui
+
+@app.cell
+def _(config, mo):
+    gdrive_config = config.init_gdrive_config()
+
+    btn_refresh_Gdrive = mo.ui.button(
+        label="🔄 Actualizar datos de GDrive",
+        value=0,
+        on_click=lambda count: count + 1,
+        kind="neutral",
+    )
+    btn_refresh_Gdrive
+    return btn_refresh_Gdrive, gdrive_config
+
+
+@app.cell
+def gdrive_load(
+    btn_refresh,
+    btn_refresh_Gdrive,
+    gdrive_config,
+    mo,
+    read_calendario,
+    read_permisos,
+    read_worksheet,
+):
+    # Fuerza la re-ejecución al hacer clic
+    _ = btn_refresh_Gdrive.value
+
+    _error_msg = None
+    df_personal = None
+    df_permisos = None
+
+    try:
+        df_personal = read_worksheet(gdrive_config)
+        df_permisos = read_permisos(gdrive_config)
+        dict_calendario = read_calendario(gdrive_config)
+        df_permisos = df_permisos.explode("Persona", ignore_index=True)
+
+        df_personal["USER_ID"] = df_personal["USER_ID"].astype(str)
+        _status_ui = mo.callout(
+            mo.md(f"✅ Datos cargados desde GDrive (Actualización #{btn_refresh.value})"),
+            kind="success",
+        )
+    except Exception as e:
+        _error_msg = str(e)
+
+    # Si hubo error, detiene esta celda y todas las que dependan de sus DataFrames
+    mo.stop(
+        _error_msg is not None,
+        output=mo.callout(
+            mo.md(f"❌ **No se pudo leer desde Google Drive > Iniciales:** {_error_msg}\n\n*Ejecución del notebook detenida.*"),
+            kind="danger",
+        ),
+    )
+
+    _status_ui
     return (df_personal,)
 
 
@@ -142,6 +195,7 @@ def _(
     mongo_collection,
 ):
     # Dependency Injection: Pasamos las conexiones y los DFs base
+    # Crea la tabla en base a: Marcas.pdf y Ots.pdf (delta-Lake)
     justificador = Justificar(
         db_con=db_con,
         delta_table=delta_table,

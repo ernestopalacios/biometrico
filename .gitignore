@@ -3,7 +3,8 @@
 .env
 .gdrive_creds.json
 .r2_creds.json
-
+df_marcas.pkl
+df_final.pkl
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
